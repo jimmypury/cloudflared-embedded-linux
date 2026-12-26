@@ -2,7 +2,7 @@
 
 为路由器、NAS、开发板和工业网关提供 [cloudflared](https://github.com/cloudflare/cloudflared) 的非官方 Linux 静态构建。使用 Cloudflare 上游源码，关闭 CGO，支持 10 种目标配置。
 
-[最新发布](https://github.com/jimmypury/cloudflared-mips-build/releases/latest) · [SHA256SUMS](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/SHA256SUMS) · [构建参数](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/build-inputs.json) · [构建记录](https://github.com/jimmypury/cloudflared-mips-build/actions/workflows/release.yml) · [上游许可证](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/LICENSE.cloudflared)
+[最新发布](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest) · [SHA256SUMS](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/SHA256SUMS) · [构建参数](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/build-inputs.json) · [构建记录](https://github.com/jimmypury/cloudflared-embedded-linux/actions/workflows/release.yml) · [上游许可证](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/LICENSE.cloudflared)
 
 ## 最新版下载
 
@@ -10,20 +10,20 @@
 
 | 架构 | 适用设备示例 | 系统要求 | 原版 | 压缩版 |
 |---|---|---|---|---|
-| ARMv5 | Marvell Kirkwood 老款 NAS、DockStar | 32 位小端，软浮点 | [原版](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/cloudflared-linux-armv5) | [UPX](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/cloudflared-linux-armv5-upx) |
-| ARMv6 | 树莓派 1、初代 Pi Zero / Zero W | 32 位小端，VFP | [原版](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/cloudflared-linux-armv6) | [UPX](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/cloudflared-linux-armv6-upx) |
-| ARMv7 | 树莓派 2、采用 IPQ40xx 的 OpenWrt 路由器 | 32 位小端，VFPv3 | [原版](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/cloudflared-linux-armv7) | [UPX](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/cloudflared-linux-armv7-upx) |
-| ARM64 | 运行 64 位 Linux 的树莓派 3/4/5、RK3568 / RK3588 开发板 | AArch64，ARMv8-A | [原版](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/cloudflared-linux-arm64) | [UPX](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/cloudflared-linux-arm64-upx) |
-| LoongArch64 | 龙芯 3A5000 / 3A6000 主机、2K1000LA 开发板 | 龙架构新世界 ABI | [原版](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/cloudflared-linux-loong64) | [gzip](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/cloudflared-linux-loong64.gz) |
-| RISC-V 64 | VisionFive 2、基于 JH7110 的开发板 | RVA20U64 | [原版](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/cloudflared-linux-riscv64) | [UPX](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/cloudflared-linux-riscv64-upx) |
-| MIPS32 大端 | 采用 AR9331、QCA953x 的 ath79 路由器 | 32 位，大端 | [原版](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/cloudflared-linux-mips-softfloat) | [UPX](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/cloudflared-linux-mips-softfloat-upx) |
-| MIPS32 小端 | 采用 MT7620、MT7621、MT7628 的路由器 | 32 位，小端 | [原版](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/cloudflared-linux-mipsle-softfloat) | [UPX](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/cloudflared-linux-mipsle-softfloat-upx) |
-| MIPS64 大端 | 运行 64 位大端 Linux 的 Cavium Octeon 网关 | 64 位，大端，N64 | [原版](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/cloudflared-linux-mips64-softfloat) | [gzip](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/cloudflared-linux-mips64-softfloat.gz) |
-| MIPS64 小端 | 运行 64 位小端 Linux 的龙芯 3A3000 / 3A4000 主机 | 64 位，小端，N64 | [原版](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/cloudflared-linux-mips64le-softfloat) | [gzip](https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download/cloudflared-linux-mips64le-softfloat.gz) |
+| ARMv5 | Marvell Kirkwood 老款 NAS、DockStar | 32 位小端，软浮点 | [原版](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/cloudflared-linux-armv5) | [UPX](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/cloudflared-linux-armv5-upx) |
+| ARMv6 | 树莓派 1、初代 Pi Zero / Zero W | 32 位小端，VFP | [原版](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/cloudflared-linux-armv6) | [UPX](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/cloudflared-linux-armv6-upx) |
+| ARMv7 | 树莓派 2、采用 IPQ40xx 的 OpenWrt 路由器 | 32 位小端，VFPv3 | [原版](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/cloudflared-linux-armv7) | [UPX](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/cloudflared-linux-armv7-upx) |
+| ARM64 | 运行 64 位 Linux 的树莓派 3/4/5、RK3568 / RK3588 开发板 | AArch64，ARMv8-A | [原版](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/cloudflared-linux-arm64) | [UPX](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/cloudflared-linux-arm64-upx) |
+| LoongArch64 | 龙芯 3A5000 / 3A6000 主机、2K1000LA 开发板 | 龙架构新世界 ABI | [原版](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/cloudflared-linux-loong64) | [gzip](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/cloudflared-linux-loong64.gz) |
+| RISC-V 64 | VisionFive 2、基于 JH7110 的开发板 | RVA20U64 | [原版](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/cloudflared-linux-riscv64) | [UPX](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/cloudflared-linux-riscv64-upx) |
+| MIPS32 大端 | 采用 AR9331、QCA953x 的 ath79 路由器 | 32 位，大端 | [原版](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/cloudflared-linux-mips-softfloat) | [UPX](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/cloudflared-linux-mips-softfloat-upx) |
+| MIPS32 小端 | 采用 MT7620、MT7621、MT7628 的路由器 | 32 位，小端 | [原版](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/cloudflared-linux-mipsle-softfloat) | [UPX](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/cloudflared-linux-mipsle-softfloat-upx) |
+| MIPS64 大端 | 运行 64 位大端 Linux 的 Cavium Octeon 网关 | 64 位，大端，N64 | [原版](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/cloudflared-linux-mips64-softfloat) | [gzip](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/cloudflared-linux-mips64-softfloat.gz) |
+| MIPS64 小端 | 运行 64 位小端 Linux 的龙芯 3A3000 / 3A4000 主机 | 64 位，小端，N64 | [原版](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/cloudflared-linux-mips64le-softfloat) | [gzip](https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download/cloudflared-linux-mips64le-softfloat.gz) |
 
 - **UPX** 版以 `-upx` 结尾，可直接执行，适合闪存紧张的设备。若启动失败，先试同架构原版。
 - **gzip** 版以 `.gz` 结尾，适合节省下载流量。校验后解压，设备上仍需容纳完整程序。
-- 需要固定版本时，从[历史发布](https://github.com/jimmypury/cloudflared-mips-build/releases)的同一条记录下载程序和校验文件。`2026.12.2-r2` 中的 `-r2` 表示本仓库第二次打包，上游版本仍为 `2026.12.2`。
+- 需要固定版本时，从[历史发布](https://github.com/jimmypury/cloudflared-embedded-linux/releases)的同一条记录下载程序和校验文件。`2026.12.2-r2` 中的 `-r2` 表示本仓库第二次打包，上游版本仍为 `2026.12.2`。
 
 ## 确认设备架构
 
@@ -53,7 +53,7 @@ MIPS 全部使用软浮点。ARM 设备要同时核对系统位数和 CPU 的浮
 ```sh
 (
   set -eu
-  base='https://github.com/jimmypury/cloudflared-mips-build/releases/latest/download'
+  base='https://github.com/jimmypury/cloudflared-embedded-linux/releases/latest/download'
   file='cloudflared-linux-armv7'
   curl -fL --retry 3 "$base/$file" -o "$file"
   curl -fL --retry 3 "$base/SHA256SUMS" -o SHA256SUMS
