@@ -2,25 +2,35 @@
 set -euo pipefail
 version=$(jq -er .version <<<"$LOCK")
 [[ $version =~ ^[0-9]{4}\.[0-9]{1,2}\.[0-9]+$ ]]
-bins=(cloudflared-linux-{mips,mipsle}-softfloat{,-upx})
-files=("${bins[@]}" SHA256SUMS LICENSE.cloudflared)
-for dir in a b; do
-  (
-    cd "$dir"
-    sha256sum cloudflared-linux-{mips,mipsle}-softfloat cloudflared-linux-{mips,mipsle}-softfloat-upx | cmp - SHA256SUMS
-  )
+if [[ $version == 2026.12.2 ]]; then version+=-r2; fi
+source ../targets.sh
+mkdir staging
+bins=()
+for target in "${targets[@]}"; do
+  configure_target "$target"
+  for dir in "a-$target" "b-$target"; do
+    (cd "$dir" && sha256sum "$bin" "$packed" | cmp - SHA256SUMS)
+  done
+  for file in "$bin" "$packed" LICENSE.cloudflared; do
+    cmp "a-$target/$file" "b-$target/$file"
+    cp "a-$target/$file" staging/
+  done
+  bins+=("$bin" "$packed")
 done
-for file in "${files[@]}"; do cmp "a/$file" "b/$file"; done
-cd a
+cd staging
+sha256sum "${bins[@]}" > SHA256SUMS
+files=("${bins[@]}" SHA256SUMS LICENSE.cloudflared)
 jq . <<<"$LOCK" > build-inputs.json
 files+=(build-inputs.json)
 sha256sum "${files[@]}"
 repo=$GITHUB_REPOSITORY
 api="repos/$repo/releases"
-title="cloudflared $version · Linux MIPS32"
+title="cloudflared $version · Linux embedded architectures"
 notes="Cloudflare source: https://github.com/cloudflare/cloudflared/commit/$(jq -r .commit <<<"$LOCK")
-Go $(jq -r .go <<<"$LOCK") · UPX 5.3.1 · Linux MIPS/MIPSLE softfloat
-Files ending in -upx are compressed. Verify all four binaries with sha256sum -c SHA256SUMS.
+Go $(jq -r .go <<<"$LOCK") · UPX 5.3.1 · ARMv5/v6/v7, ARM64, MIPS32/64 (both byte orders), LoongArch64, RISC-V 64
+The -upx files run directly. Decompress .gz files with gzip -dk before use.
+Verify downloads with sha256sum -c --ignore-missing SHA256SUMS before decompression.
+After verification, set the executable bit with chmod +x.
 Build: $GITHUB_SERVER_URL/$repo/actions/runs/$GITHUB_RUN_ID"
 # Resume only an automation-owned draft for this exact build commit.
 draft=$(gh api "$api?per_page=100" | jq -c --arg v "$version" '.[] | select(.tag_name==$v)')

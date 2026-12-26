@@ -54,7 +54,11 @@ def main():
     existing = api(os.environ["GITHUB_REPOSITORY"] + "/releases?per_page=100")
     for item in existing:
         tag = item["tag_name"]
-        if not item["draft"] and re.fullmatch(r"[0-9]{4}\.[0-9]{1,2}\.[0-9]+", tag) and number(tag) >= number(version):
+        if tag == "2026.12.2" or item["draft"]:
+            continue  # Original MIPS32-only release.
+        if tag == "2026.12.2-r2":
+            tag = "2026.12.2"
+        if re.fullmatch(r"[0-9]{4}\.[0-9]{1,2}\.[0-9]+", tag) and number(tag) >= number(version):
             print(f"Already published {tag}, skipping {version}")
             return
     lock = resolve(release)

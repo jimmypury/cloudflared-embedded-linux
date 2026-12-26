@@ -17,6 +17,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       version: ${{ steps.latest.outputs.version }}
+      targets: ${{ steps.latest.outputs.targets }}
       lock: ${{ steps.latest.outputs.lock }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -25,7 +26,10 @@ jobs:
       - id: latest
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 check.py
+        run: |
+          source targets.sh
+          echo "targets=$(jq -cn --args '$ARGS.positional' "${targets[@]}")" >> "$GITHUB_OUTPUT"
+          python3 check.py
 
   build:
     needs: check
@@ -33,23 +37,28 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
+      fail-fast: false
       matrix:
+        target: ${{ fromJSON(needs.check.outputs.targets) }}
         copy: [a, b]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - env:
+          TARGET: ${{ matrix.target }}
           LOCK: ${{ needs.check.outputs.lock }}
         run: |
           printf '%s\n' "$LOCK" > inputs.json
-          bash build.sh inputs.json
+          bash build.sh inputs.json "$TARGET"
           if [[ $(jq -r .version inputs.json) == $(jq -r .version baseline.json) ]]; then
-            cmp expected.sha256 dist/SHA256SUMS
+            if grep -Fq "  cloudflared-linux-$TARGET" expected.sha256; then
+              (cd dist && sha256sum -c --ignore-missing ../expected.sha256)
+            fi
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: ${{ matrix.copy }}
+          name: ${{ matrix.copy }}-${{ matrix.target }}
           path: dist/
           if-no-files-found: error
           retention-days: 3

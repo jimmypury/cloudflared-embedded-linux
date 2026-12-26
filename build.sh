@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+source ./targets.sh
 lock=${1:-baseline.json}
+if [[ $# -gt 1 ]]; then targets=("${@:2}"); fi
 version=$(jq -er .version "$lock")
 commit=$(jq -er .commit "$lock")
 timestamp=$(jq -er .time "$lock")
@@ -33,37 +35,46 @@ tar xzf go.tgz
 tar xzf src.tgz -C src --strip-components=1
 export PATH="$work/go/bin:$PATH" GOROOT="$work/go" GOENV=off GOTOOLCHAIN=local GOWORK=off GOFLAGS=-modcacherw
 export GOPATH="$work/modules" GOMODCACHE="$work/modules/pkg/mod" GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org
-export GOOS=linux GOMIPS=softfloat CGO_ENABLED=0
+export GOOS=linux CGO_ENABLED=0
 cd src
 sha256sum go.mod go.sum > ../inputs
-for arch in mipsle mips; do
-  GOARCH=$arch go list -buildvcs=false -mod=readonly -deps ./cmd/cloudflared >/dev/null
+for target in "${targets[@]}"; do
+  configure_target "$target"
+  go list -buildvcs=false -mod=readonly -deps ./cmd/cloudflared >/dev/null
 done
 go mod verify
 sha256sum -c ../inputs
 export GOPROXY=off
-for arch in mipsle mips; do
-  bin="cloudflared-linux-$arch-softfloat"
-  GOARCH=$arch go build -mod=readonly -trimpath -buildvcs=false \
+files=()
+for target in "${targets[@]}"; do
+  configure_target "$target"
+  go build -mod=readonly -trimpath -buildvcs=false \
     -ldflags="-s -w -X main.Version=$version -X main.BuildTime=$timestamp" \
     -o "$out/$bin" ./cmd/cloudflared
   go version -m "$out/$bin" > "$out/$bin.modules"
-  grep -q "GOARCH=$arch$" "$out/$bin.modules"
-  grep -q 'GOMIPS=softfloat$' "$out/$bin.modules"
+  grep -q "GOARCH=$GOARCH$" "$out/$bin.modules"
   file "$out/$bin" | grep 'statically linked'
+  case "$GOARCH" in
+    mips|mipsle) grep -q 'GOMIPS=softfloat$' "$out/$bin.modules" ;;
+    mips64|mips64le) grep -q 'GOMIPS64=softfloat$' "$out/$bin.modules" ;;
+    arm) grep -q "GOARM=$GOARM$" "$out/$bin.modules" ;;
+  esac
+  if [[ $packed == *.gz ]]; then
+    gzip -n -9 -c "$out/$bin" > "$work/$packed"
+    gzip -dc "$work/$packed" | cmp "$out/$bin" -
+  else
+    "$upx" --lzma --best -o "$work/$packed" "$out/$bin"
+    "$upx" -t "$work/$packed"
+    "$upx" -d -o "$work/$bin.original" "$work/$packed"
+    cmp "$out/$bin" "$work/$bin.original"
+  fi
+  mv "$work/$packed" "$out/$packed"
+  files+=("$bin" "$packed")
 done
 sha256sum -c ../inputs
 cp LICENSE "$out/LICENSE.cloudflared"
 cd "$out"
-bins=(cloudflared-linux-{mips,mipsle}-softfloat)
-for bin in "${bins[@]}"; do
-  "$upx" --lzma --best -o "$work/$bin-upx" "$bin"
-  "$upx" -t "$work/$bin-upx"
-  "$upx" -d -o "$work/$bin.original" "$work/$bin-upx"
-  cmp "$bin" "$work/$bin.original"
-  mv "$work/$bin-upx" "$bin-upx"
-done
-sha256sum "${bins[@]}" "${bins[@]/%/-upx}" > SHA256SUMS
+sha256sum "${files[@]}" > SHA256SUMS
 cat SHA256SUMS
-wc -c "${bins[@]}" "${bins[@]/%/-upx}"
+wc -c "${files[@]}"
 sha256sum -c SHA256SUMS
