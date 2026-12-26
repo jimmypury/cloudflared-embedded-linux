@@ -1,0 +1,8 @@
+{
+  "version": "2026.12.2",
+  "commit": "73fc76dfd2d2af8e9714d0b31fbb81b95e4f40df",
+  "time": "2026-12-17T13:15:26Z",
+  "source_sha256": "27867a1032400efa3df42efdece0f86f1f46302066054501a1b4f7944e6e817a",
+  "go": "1.27.5",
+  "go_sha256": "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91"
+}

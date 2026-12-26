@@ -1,0 +1,76 @@
+name: Check and release cloudflared
+on:
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: cloudflared-release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.latest.outputs.version }}
+      lock: ${{ steps.latest.outputs.lock }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 check.py
+
+  build:
+    needs: check
+    if: needs.check.outputs.version != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        copy: [a, b]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - env:
+          LOCK: ${{ needs.check.outputs.lock }}
+        run: |
+          printf '%s\n' "$LOCK" > inputs.json
+          bash build.sh inputs.json
+          if [[ $(jq -r .version inputs.json) == $(jq -r .version baseline.json) ]]; then
+            cmp expected.sha256 dist/SHA256SUMS
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ matrix.copy }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: true
+
+  publish:
+    needs: [check, build]
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: artifacts
+      - working-directory: artifacts
+        env:
+          LOCK: ${{ needs.check.outputs.lock }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash ../publish.sh
